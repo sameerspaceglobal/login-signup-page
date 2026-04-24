@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>Sign In — SPACE</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23021688'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='-apple-system,BlinkMacSystemFont,SF Pro Display,Helvetica Neue,sans-serif' font-weight='800' font-size='14' fill='white' letter-spacing='-0.5'>S</text></svg>"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: #021688;
+      --primary-dark: #000d5a;
+      --accent: #ff7200;
+      --surface: #f4f4f7;
+      --on-surface: #1a1a2e;
+      --on-surface-muted: #6b6b80;
+      --outline: #e0e0ec;
+      --outline-strong: #c8c8d8;
+      --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-full: 999px;
+      --shadow-card: 0 2px 24px rgba(2,22,136,.08), 0 1px 4px rgba(2,22,136,.04);
+      --shadow-btn: 0 4px 16px rgba(2,22,136,.22);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      background: var(--surface);
+      color: var(--on-surface);
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+    }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--outline-strong); border-radius: 3px; }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      user-select: none;
+    }
+
+    /* ══ HEADER ══ */
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: var(--primary);
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .logo {
+      font-family: var(--font);
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: white;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+    }
+    .header-back {
+      position: absolute;
+      left: 20px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: rgba(255,255,255,.75);
+      font-size: .88rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: color .2s;
+      border: none;
+      background: none;
+    }
+    .header-back:hover { color: white; }
+    .header-back .material-symbols-outlined { font-size: 16px; }
+
+    /* ══ MAIN LAYOUT ══ */
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 20px calc(40px + env(safe-area-inset-bottom, 0px));
+      min-height: 100dvh;
+    }
+
+    /* ══ CARD ══ */
+    .auth-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      width: 100%;
+      max-width: 420px;
+      padding: 36px 32px 28px;
+      border: 1px solid var(--outline);
+    }
+    @media (max-width: 480px) {
+      .auth-card { padding: 28px 20px 24px; border-radius: var(--radius-lg); }
+    }
+
+    /* Page toggle — hide inactive page */
+    #page-login { display: flex; flex-direction: column; }
+    #page-signup { display: none; flex-direction: column; }
+
+    /* ══ LOGIN PAGE ══ */
+    .login-eyebrow {
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .login-headline {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -.02em;
+      line-height: 1.15;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .login-sub {
+      font-size: .9rem;
+      color: #4a4a62;
+      font-weight: 500;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+      line-height: 1.6;
+    }
+
+    /* ══ FORM ELEMENTS ══ */
+    .field {
+      margin-bottom: 14px;
+      position: relative;
+    }
+    .field-label {
+      display: block;
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: #4a4a62;
+      margin-bottom: 6px;
+    }
+    .field-wrap { position: relative; }
+    .field-input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--outline);
+      border-radius: var(--radius-md);
+      font-size: .78rem;
+      font-family: var(--font);
+      font-weight: 500;
+      color: var(--on-surface);
+      background: white;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+      letter-spacing: .01em;
+    }
+    .field-input::placeholder { color: var(--outline-strong); font-weight: 400; }
+    .field-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2,22,136,.08);
+    }
+    .field-input.has-icon { padding-right: 42px; }
+    .field-icon {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #4a4a62;
+      cursor: pointer;
+      background: none;
+      border: none;
+      display: flex;
+      align-items: center;
+      transition: color .2s;
+    }
+    .field-icon:hover { color: var(--primary); }
+    .field-icon .material-symbols-outlined { font-size: 18px; }
+
+    /* Two-column row */
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .field-row .field { margin-bottom: 0; }
+
+    /* Country code + phone */
+    .phone-row {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: end;
+    }
+    .phone-row .field-select,
+    .phone-row .field-input {
+      height: 44px;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+    .phone-row .field-select {
+      padding-left: 8px;
+      padding-right: 22px;
+      font-size: .82rem;
+      background-position: right 5px center;
+    }
+    .phone-row .field { margin-bottom: 0; }
+
+    /* Select */
+    .field-select {
+      width: 100%;
+      padding: 11px 32px 11px 14px;
+      border: 1.5px solid var(--outline);
+      border-radius: var(--radius-md);
+      font-size: .78rem;
+      font-family: var(--font);
+      font-weight: 500;
+      color: var(--on-surface);
+      background: white;
+      outline: none;
+      appearance: none;
+      cursor: pointer;
+      transition: border-color .2s;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6b80' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+    }
+    .field-select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(2,22,136,.08); }
+
+    /* ══ BUTTONS ══ */
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: var(--font);
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background .2s, transform .15s, box-shadow .2s;
+      box-shadow: var(--shadow-btn);
+      margin-bottom: 10px;
+    }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(2,22,136,.28); }
+    .btn-primary:active { transform: scale(.98); }
+    .btn-primary .material-symbols-outlined { font-size: 16px; }
+
+    .btn-ghost {
+      width: 100%;
+      padding: 12px;
+      background: white;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+      border-radius: var(--radius-md);
+      font-family: var(--font);
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all .2s;
+      margin-bottom: 10px;
+    }
+    .btn-ghost:hover { background: var(--primary); color: white; }
+    .btn-ghost:active { transform: scale(.98); }
+
+    /* ══ DIVIDER ══ */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .divider-line { flex: 1; height: 1px; background: var(--outline); }
+    .divider-text {
+      font-size: .9rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: #4a4a62;
+      white-space: nowrap;
+    }
+
+    /* ══ TEXT LINKS ══ */
+    .link-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .link-text {
+      font-size: .82rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: #4a4a62;
+    }
+    .link-anchor {
+      font-size: .82rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--primary);
+      text-decoration: none;
+      cursor: pointer;
+      transition: opacity .2s;
+    }
+    .link-anchor:hover { opacity: .7; text-decoration: underline; }
+
+    /* ══ VALUE PROP ══ */
+    .value-prop {
+      background: #f4f5ff;
+      border: 1px solid rgba(2,22,136,.08);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-top: 6px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .value-prop-icon {
+      width: 28px; height: 28px;
+      background: var(--primary);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .value-prop-icon .material-symbols-outlined { font-size: 14px; color: white; }
+    .value-prop-text {
+      font-size: .82rem;
+      font-weight: 600;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--primary);
+      line-height: 1.6;
+    }
+
+    /* ══ SIGNUP HEADER ══ */
+    .signup-headline {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--on-surface);
+      letter-spacing: -.01em;
+      line-height: 1.2;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .signup-headline .highlight {
+      color: var(--primary);
+      position: relative;
+    }
+    .signup-sub {
+      font-size: .82rem;
+      color: #4a4a62;
+      font-weight: 500;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+
+    /* ══ SECTION DIVIDER ══ */
+    .section-sep {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 18px 0 14px;
+    }
+    .section-sep-line { flex: 1; height: 1px; background: var(--outline); }
+    .section-sep-label {
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--outline-strong);
+      white-space: nowrap;
+    }
+
+    /* ══ VERIFY TOGGLE ══ */
+    .verify-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .verify-opt {
+      flex: 1;
+      padding: 9px 10px;
+      border: 1.5px solid var(--outline);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all .2s;
+      font-size: .84rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: #4a4a62;
+      font-family: var(--font);
+      background: white;
+      border-style: solid;
+    }
+    .verify-opt .material-symbols-outlined { font-size: 15px; }
+    .verify-opt.active {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: #f0f2ff;
+    }
+
+    /* ══ CHECKBOX ══ */
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+    .custom-checkbox {
+      width: 16px; height: 16px;
+      border: 1.5px solid var(--outline-strong);
+      border-radius: 4px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .15s;
+      cursor: pointer;
+      background: white;
+    }
+    .custom-checkbox.checked {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+    .custom-checkbox.checked::after {
+      content: '';
+      width: 9px; height: 5px;
+      border-left: 2px solid white;
+      border-bottom: 2px solid white;
+      transform: rotate(-45deg) translateY(-1px);
+    }
+    .check-label {
+      font-size: .82rem;
+      font-weight: 500;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: #4a4a62;
+      line-height: 1.6;
+    }
+    .check-label a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .check-label a:hover { text-decoration: underline; }
+
+    /* ══ CAPTCHA ══ */
+    .captcha-box {
+      border: 1.5px solid var(--outline);
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      background: #fafafa;
+    }
+    .captcha-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .captcha-checkbox {
+      width: 22px; height: 22px;
+      border: 2px solid var(--outline-strong);
+      border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .2s;
+      background: white;
+      flex-shrink: 0;
+    }
+    .captcha-checkbox.checked {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+    .captcha-checkbox.checked::after {
+      content: '';
+      width: 11px; height: 7px;
+      border-left: 2.5px solid white;
+      border-bottom: 2.5px solid white;
+      transform: rotate(-45deg) translateY(-1px);
+    }
+    .captcha-text {
+      font-size: .88rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--on-surface);
+    }
+    .captcha-logo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+    }
+    .captcha-logo-icon {
+      width: 28px; height: 28px;
+      background: linear-gradient(135deg, #4285f4, #34a853);
+      border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .captcha-logo-icon .material-symbols-outlined { font-size: 16px; color: white; }
+    .captcha-logo-text {
+      font-size: .45rem;
+      color: #4a4a62;
+      font-weight: 600;
+      letter-spacing: .04em;
+    }
+
+    /* ══ STEP INDICATOR (signup) ══ */
+    .step-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 24px;
+    }
+    .step-dot {
+      height: 3px;
+      flex: 1;
+      border-radius: 2px;
+      background: var(--outline);
+      transition: background .3s;
+    }
+    .step-dot.active { background: var(--primary); }
+    .step-dot.done { background: #22c55e; }
+
+    /* ══ FIELD ERROR ══ */
+    .field-error {
+      font-size: .78rem;
+      color: #dc2626;
+      font-weight: 600;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      margin-top: 4px;
+      display: none;
+    }
+
+    /* ══ ANIMATIONS ══ */
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .auth-card { animation: slideUp .35s ease both; }
+
+    /* ══ FOOTER ══ */
+    .auth-footer {
+      text-align: center;
+      padding: 20px;
+      font-size: .78rem;
+      font-weight: 500;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: #4a4a62;
+    }
+    .auth-footer a { color: #4a4a62; text-decoration: none; }
+    .auth-footer a:hover { color: var(--primary); }
+
+    /* ══ BACK TO STORE ══ */
+    .store-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--primary);
+      text-decoration: none;
+      cursor: pointer;
+      margin-bottom: 6px;
+      transition: opacity .2s;
+      border: none;
+      background: none;
+      width: 100%;
+      padding: 8px 0;
+    }
+    .store-link:hover { opacity: .7; }
+    .store-link .material-symbols-outlined { font-size: 16px; }
+
+    /* Scrollable signup card */
+    #page-signup {
+      max-height: calc(100dvh - 120px);
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    #page-signup::-webkit-scrollbar { display: none; }
+    /* ══ DOB SCROLL PICKER ══ */
+    .dob-picker {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      border: 1.5px solid var(--outline);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: border-color .2s, box-shadow .2s;
+      background: white;
+      height: 44px;
+      user-select: none;
+    }
+    .dob-picker.focused {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2,22,136,.08);
+    }
+    .dob-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-right: 1px solid var(--outline);
+      cursor: ns-resize;
+      gap: 0;
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+    }
+    .dob-col:last-child { border-right: none; }
+    .dob-col:focus { outline: none; }
+    .dob-col.active { background: #f8f8ff; }
+    .dob-arrow {
+      font-size: 11px;
+      color: var(--outline-strong);
+      line-height: 1;
+      transition: color .15s;
+      display: flex;
+      align-items: center;
+      height: 11px;
+    }
+    .dob-col:hover .dob-arrow,
+    .dob-col.active .dob-arrow { color: var(--primary); }
+    .dob-val {
+      font-family: var(--font);
+      font-size: .76rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      line-height: 1;
+      transition: transform .12s ease, opacity .12s ease;
+    }
+    .dob-col.active .dob-val { color: var(--primary); }
+    .drum-sep, .drum-col, .drum-wrap, .drum-list, .drum-item, .drum-label { display: none; }
+    .dob-select { display: none; }
+
+    /* ═══════ RESPONSIVE — ALL SCREENS ═══════ */
+    html, body { overflow-x: hidden; max-width: 100%; }
+
+    /* Foldable / tiny phone ≤ 320px */
+    @media (max-width: 320px) {
+      main { padding: 70px 12px 32px; }
+      .auth-card { padding: 22px 14px 20px; border-radius: 12px; }
+      .login-headline, .signup-headline { font-size: 1.2rem; }
+      .field-row { grid-template-columns: 1fr; gap: 12px; }
+      .phone-row { grid-template-columns: 120px 1fr; }
+    }
+
+    /* Small phone 321–480px */
+    @media (min-width: 321px) and (max-width: 480px) {
+      main { padding: 72px 16px 36px; }
+      .auth-card { padding: 28px 18px 22px; }
+    }
+
+    /* Foldable outer / small phone — inputs 16px to prevent iOS zoom */
+    @media (max-width: 600px) {
+      .field-input, .field-select { font-size: 16px !important; }
+      .field-row { grid-template-columns: 1fr; gap: 12px; }
+      .phone-row { grid-template-columns: 120px 1fr; }
+    }
+
+    /* Tablet portrait 600–900px */
+    @media (min-width: 600px) and (max-width: 900px) {
+      .auth-card { max-width: 480px; padding: 44px 40px 36px; }
+      main { padding: 88px 24px 48px; }
+    }
+
+    /* iPad landscape / small laptop 900–1200px */
+    @media (min-width: 900px) and (max-width: 1200px) {
+      .auth-card { max-width: 460px; }
+    }
+
+    /* Large desktop 1400px+ */
+    @media (min-width: 1400px) {
+      .auth-card { max-width: 460px; padding: 48px 44px 36px; }
+    }
+
+    /* Touch devices: bigger tap targets */
+    @media (hover: none) {
+      .field-input, .field-select { font-size: 16px !important; min-height: 48px; }
+      .btn-primary, .btn-ghost { min-height: 52px; font-size: .88rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══ HEADER ══ -->
+  <header>
+    <button class="header-back" onclick="goBackToStore()">
+      <span class="material-symbols-outlined">chevron_left</span>
+      Store
+    </button>
+    <a href="#" class="logo">SPACE</a>
+  </header>
+
+  <!-- ══ MAIN ══ -->
+  <main>
+    <div class="auth-card" id="authCard">
+
+      <!-- ════════════════════
+           LOGIN PAGE
+      ════════════════════ -->
+      <div id="page-login">
+
+        <p class="login-eyebrow">Welcome back</p>
+        <h1 class="login-headline">Good to<br/>see you again.</h1>
+        <p class="login-sub">Your tech universe awaits — sign in to continue.</p>
+
+        <!-- Email -->
+        <div class="field">
+          <label class="field-label" for="login-email">Email Address</label>
+          <div class="field-wrap">
+            <input class="field-input has-icon" type="email" id="login-email" placeholder="you@example.com" autocomplete="email"/>
+            <button class="field-icon" tabindex="-1" aria-label="Email">
+              <span class="material-symbols-outlined">mail</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="field">
+          <label class="field-label" for="login-pass">Password</label>
+          <div class="field-wrap">
+            <input class="field-input has-icon" type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password"/>
+            <button class="field-icon" tabindex="-1" onclick="togglePass('login-pass', this)" aria-label="Show password">
+              <span class="material-symbols-outlined">visibility</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Forgot -->
+        <div style="text-align:right;margin-bottom:22px;">
+          <a class="link-anchor" onclick="showForgot()">Forgot Password?</a>
+        </div>
+
+        <!-- Login btn -->
+        <button class="btn-primary" onclick="handleLogin()">
+          <span class="material-symbols-outlined">login</span>
+          Sign In
+        </button>
+
+
+        <div class="divider" style="margin-top:20px;">
+          <div class="divider-line"></div>
+          <span class="divider-text">New to SPACE?</span>
+          <div class="divider-line"></div>
+        </div>
+
+        <!-- Sign up btn -->
+        <button class="btn-ghost" onclick="showSignup()">
+          <span class="material-symbols-outlined">person_add</span>
+          Create an Account
+        </button>
+
+
+
+      </div><!-- /page-login -->
+
+
+      <!-- ════════════════════
+           SIGNUP PAGE
+      ════════════════════ -->
+      <div id="page-signup">
+
+        <!-- Step bar -->
+        <div class="step-bar">
+          <div class="step-dot active" id="step1"></div>
+          <div class="step-dot" id="step2"></div>
+          <div class="step-dot" id="step3"></div>
+        </div>
+
+        <h2 class="signup-headline">
+          Create your<br/>
+          <span class="highlight">SPACE</span> Account
+        </h2>
+        <p class="signup-sub">Join the community. Your tech universe starts here.</p>
+
+        <!-- ── Personal Info ── -->
+        <div class="section-sep">
+          <div class="section-sep-line"></div>
+          <span class="section-sep-label">Personal Info</span>
+          <div class="section-sep-line"></div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label" for="su-fname">First Name</label>
+            <input class="field-input" type="text" id="su-fname" placeholder="First Name" autocomplete="given-name"/>
+          </div>
+          <div class="field">
+            <label class="field-label" for="su-lname">Last Name</label>
+            <input class="field-input" type="text" id="su-lname" placeholder="Last Name" autocomplete="family-name"/>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="su-country">Country / Region</label>
+          <select class="field-select" id="su-country">
+            <option value="ae" selected>🇦🇪 United Arab Emirates</option>
+            <option value="bh">🇧🇭 Bahrain</option>
+            <option value="kw">🇰🇼 Kuwait</option>
+            <option value="om">🇴🇲 Oman</option>
+            <option value="qa">🇶🇦 Qatar</option>
+            <option value="sa">🇸🇦 Saudi Arabia</option>
+          </select>
+        </div>
+
+        <!-- ── Account Details ── -->
+        <div class="section-sep">
+          <div class="section-sep-line"></div>
+          <span class="section-sep-label">Account Details</span>
+          <div class="section-sep-line"></div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="su-email">Email ID</label>
+          <div class="field-wrap">
+            <input class="field-input has-icon" type="email" id="su-email" placeholder="you@example.com" autocomplete="email"/>
+            <button class="field-icon" tabindex="-1" aria-label="Email">
+              <span class="material-symbols-outlined">mail</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="su-pass">Password</label>
+          <div class="field-wrap">
+            <input class="field-input has-icon" type="password" id="su-pass" placeholder="Min. 8 characters" autocomplete="new-password" oninput="checkPassStrength(this.value)"/>
+            <button class="field-icon" tabindex="-1" onclick="togglePass('su-pass', this)" aria-label="Show">
+              <span class="material-symbols-outlined">visibility</span>
+            </button>
+          </div>
+          <!-- Password strength bar hidden -->
+          <div id="strengthBar" style="display:none">
+            <div style="flex:1;height:3px;border-radius:2px;background:var(--outline);transition:background .3s" id="sb1"></div>
+            <div style="flex:1;height:3px;border-radius:2px;background:var(--outline);transition:background .3s" id="sb2"></div>
+            <div style="flex:1;height:3px;border-radius:2px;background:var(--outline);transition:background .3s" id="sb3"></div>
+            <div style="flex:1;height:3px;border-radius:2px;background:var(--outline);transition:background .3s" id="sb4"></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="su-cpass">Confirm Password</label>
+          <div class="field-wrap">
+            <input class="field-input has-icon" type="password" id="su-cpass" placeholder="Re-enter password" autocomplete="new-password"/>
+            <button class="field-icon" tabindex="-1" onclick="togglePass('su-cpass', this)" aria-label="Show">
+              <span class="material-symbols-outlined">visibility</span>
+            </button>
+          </div>
+          <div style="height:3px;background:var(--outline);border-radius:2px;margin-top:6px;"></div>
+        </div>
+
+        <!-- ── Contact ── -->
+        <div class="section-sep">
+          <div class="section-sep-line"></div>
+          <span class="section-sep-label">Contact</span>
+          <div class="section-sep-line"></div>
+        </div>
+
+        <div class="phone-row">
+          <div class="field">
+            <label class="field-label">Code</label>
+            <select class="field-select">
+              <option selected>🇦🇪 +971</option>
+              <option>🇧🇭 +973</option>
+              <option>🇰🇼 +965</option>
+              <option>🇴🇲 +968</option>
+              <option>🇶🇦 +974</option>
+              <option>🇸🇦 +966</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="su-phone">Phone Number</label>
+            <input class="field-input" type="tel" id="su-phone" placeholder="50 123 4567" autocomplete="tel"/>
+          </div>
+        </div>
+
+        <!-- ── Preferences ── -->
+        <div class="section-sep">
+          <div class="section-sep-line"></div>
+          <span class="section-sep-label">Preferences</span>
+          <div class="section-sep-line"></div>
+        </div>
+
+        <div class="check-row" onclick="toggleCheck(this)">
+          <div class="custom-checkbox"></div>
+          <span class="check-label">
+            I agree to the <a href="#">Terms & Conditions</a> and <a href="#">Privacy Policy</a> of Space Global.
+          </span>
+        </div>
+
+        <!-- ── Captcha ── -->
+        <div class="captcha-box" onclick="toggleCaptcha(this)">
+          <div class="captcha-left">
+            <div class="captcha-checkbox" id="captchaBox"></div>
+            <span class="captcha-text">I'm Not a Robot</span>
+          </div>
+          <div class="captcha-logo">
+            <div class="captcha-logo-icon">
+              <span class="material-symbols-outlined">security</span>
+            </div>
+            <span class="captcha-logo-text">reCAPTCHA</span>
+          </div>
+        </div>
+
+        <!-- Continue btn -->
+        <button class="btn-primary" onclick="handleSignup()">
+          <span class="material-symbols-outlined">arrow_forward</span>
+          Continue
+        </button>
+
+        <div class="divider">
+          <div class="divider-line"></div>
+          <span class="divider-text">Already have an account?</span>
+          <div class="divider-line"></div>
+        </div>
+
+        <button class="store-link" onclick="showLogin()">
+          <span class="material-symbols-outlined">login</span>
+          Sign In Instead
+        </button>
+
+      </div><!-- /page-signup -->
+
+    </div><!-- /auth-card -->
+  </main>
+
+  <!-- ══ FOOTER ══ -->
+  <footer class="auth-footer">
+    Copyright © 2026 Space Global &nbsp;|&nbsp;
+    <a href="#">Privacy Policy</a> &nbsp;|&nbsp;
+    <a href="#">Terms & Conditions</a>
+  </footer>
+
+  <script>
+    /* ── Page switching ── */
+    function showSignup() {
+      document.getElementById('page-login').style.display = 'none';
+      document.getElementById('page-signup').style.display = 'flex';
+      document.title = 'Create Account — SPACE';
+      document.getElementById('authCard').style.maxWidth = '460px';
+      window.scrollTo(0, 0);
+      setTimeout(initDOB, 80);
+    }
+    function showLogin() {
+      document.getElementById('page-login').style.display = 'flex';
+      document.getElementById('page-signup').style.display = 'none';
+      document.title = 'Sign In — SPACE';
+      document.getElementById('authCard').style.maxWidth = '420px';
+    }
+    function goBackToStore() {
+      window.location.href = '#';
+    }
+
+    /* ── Password visibility ── */
+    function togglePass(id, btn) {
+      const input = document.getElementById(id);
+      const icon = btn.querySelector('span');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.textContent = 'visibility_off';
+      } else {
+        input.type = 'password';
+        icon.textContent = 'visibility';
+      }
+    }
+
+    /* ── Password strength ── */
+    function checkPassStrength(val) {
+      const bars = ['sb1','sb2','sb3','sb4'];
+      let score = 0;
+      if (val.length >= 8) score++;
+      if (/[A-Z]/.test(val)) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+      const colors = ['', '#dc2626', '#f59e0b', '#3b82f6', '#22c55e'];
+      bars.forEach((id, i) => {
+        document.getElementById(id).style.background = i < score ? colors[score] : 'var(--outline)';
+      });
+    }
+
+    /* ── Verify method ── */
+    function setVerify(method) {
+      document.getElementById('verify-sms').classList.toggle('active', method === 'sms');
+      document.getElementById('verify-email').classList.toggle('active', method === 'email');
+    }
+
+    /* ── Checkbox toggle ── */
+    function toggleCheck(row) {
+      const box = row.querySelector('.custom-checkbox, .filter-checkbox');
+      if (box) box.classList.toggle('checked');
+    }
+
+    /* ── Captcha ── */
+    function toggleCaptcha(box) {
+      const cb = document.getElementById('captchaBox');
+      cb.classList.toggle('checked');
+    }
+
+    /* ── Forgot password ── */
+    function showForgot() {
+      const email = document.getElementById('login-email');
+      if (!email.value) {
+        email.focus();
+        email.style.borderColor = 'var(--accent)';
+        email.placeholder = 'Enter your email first';
+        setTimeout(() => { email.style.borderColor = ''; email.placeholder = 'you@example.com'; }, 2500);
+        return;
+      }
+      alert('Password reset link sent to: ' + email.value);
+    }
+
+    /* ── Login handler ── */
+    function handleLogin() {
+      const email = document.getElementById('login-email').value;
+      const pass = document.getElementById('login-pass').value;
+      if (!email || !pass) {
+        if (!email) highlight('login-email');
+        if (!pass) highlight('login-pass');
+        return;
+      }
+      const btn = event.currentTarget;
+      const orig = btn.innerHTML;
+      btn.innerHTML = '<span class="material-symbols-outlined" style="font-variation-settings:\'FILL\' 1,\'wght\' 400,\'GRAD\' 0,\'opsz\' 24;font-size:16px">check_circle</span> Signed In';
+      btn.style.background = '#059669';
+      setTimeout(() => { btn.innerHTML = orig; btn.style.background = ''; }, 2000);
+    }
+
+    /* ── Signup handler ── */
+    function handleSignup() {
+      const btn = event.currentTarget;
+      const orig = btn.innerHTML;
+      btn.innerHTML = '<span class="material-symbols-outlined" style="font-variation-settings:\'FILL\' 1,\'wght\' 400,\'GRAD\' 0,\'opsz\' 24;font-size:16px">check_circle</span> Account Created';
+      btn.style.background = '#059669';
+      // Animate step bar
+      document.getElementById('step1').classList.add('done');
+      document.getElementById('step2').classList.add('active');
+      setTimeout(() => { btn.innerHTML = orig; btn.style.background = ''; }, 2200);
+    }
+
+    /* ── Field highlight on error ── */
+    function highlight(id) {
+      const el = document.getElementById(id);
+      el.style.borderColor = '#dc2626';
+      el.style.boxShadow = '0 0 0 3px rgba(220,38,38,.1)';
+      el.focus();
+      setTimeout(() => { el.style.borderColor = ''; el.style.boxShadow = ''; }, 2000);
+    }
+    /* ══ DOB SCROLL PICKER ══ */
+    const MONTHS_ABB = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+
+    function initDOB() {
+      const today = new Date();
+
+      const days   = Array.from({length:31}, (_,i) => String(i+1).padStart(2,'0'));
+      const months = MONTHS_ABB;
+      const curY   = today.getFullYear();
+      const years  = Array.from({length: curY - 1939}, (_,i) => String(curY - i));
+
+      const cols = [
+        { id:'dob-day',   valId:'dob-day-val',   items:days,   idx: today.getDate()-1 },
+        { id:'dob-month', valId:'dob-month-val', items:months, idx: today.getMonth()   },
+        { id:'dob-year',  valId:'dob-year-val',  items:years,  idx: 18 }
+      ];
+
+      cols.forEach(col => {
+        const el  = document.getElementById(col.id);
+        const val = document.getElementById(col.valId);
+        if (!el || !val) return;
+
+        // Set default
+        val.textContent = col.items[col.idx];
+
+        const move = (delta) => {
+          col.idx = (col.idx + delta + col.items.length) % col.items.length;
+          // Animate
+          val.style.opacity = '0';
+          val.style.transform = delta > 0 ? 'translateY(-4px)' : 'translateY(4px)';
+          setTimeout(() => {
+            val.textContent = col.items[col.idx];
+            val.style.opacity = '1';
+            val.style.transform = 'translateY(0)';
+          }, 80);
+        };
+
+        // Mouse wheel
+        el.addEventListener('wheel', e => {
+          e.preventDefault();
+          move(e.deltaY > 0 ? 1 : -1);
+        }, { passive: false });
+
+        // Touch
+        let touchStartY = 0, lastY = 0, acc = 0;
+        el.addEventListener('touchstart', e => {
+          touchStartY = e.touches[0].clientY;
+          lastY = touchStartY;
+          acc = 0;
+          el.classList.add('active');
+          document.getElementById('dobPicker').classList.add('focused');
+        }, { passive: true });
+
+        el.addEventListener('touchmove', e => {
+          e.preventDefault();
+          const dy = lastY - e.touches[0].clientY;
+          acc += dy;
+          lastY = e.touches[0].clientY;
+          if (Math.abs(acc) >= 20) {
+            move(acc > 0 ? 1 : -1);
+            acc = 0;
+          }
+        }, { passive: false });
+
+        el.addEventListener('touchend', () => {
+          el.classList.remove('active');
+          document.getElementById('dobPicker').classList.remove('focused');
+        });
+
+        // Keyboard
+        el.addEventListener('keydown', e => {
+          if (e.key === 'ArrowUp')   { e.preventDefault(); move(-1); }
+          if (e.key === 'ArrowDown') { e.preventDefault(); move(1);  }
+        });
+
+        // Focus/blur styling
+        el.addEventListener('focus', () => document.getElementById('dobPicker').classList.add('focused'));
+        el.addEventListener('blur',  () => document.getElementById('dobPicker').classList.remove('focused'));
+
+        // Click arrows
+        el.addEventListener('click', e => {
+          const rect = el.getBoundingClientRect();
+          const relY = e.clientY - rect.top;
+          if (relY < rect.height / 2) move(-1); else move(1);
+        });
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (document.getElementById('page-signup') &&
+          document.getElementById('page-signup').style.display !== 'none') {
+        initDOB();
+      }
+    });
+
+  </script>
+</body>
+</html>
